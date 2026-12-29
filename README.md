@@ -8,16 +8,32 @@ lihat daftar pengguna, tidak punya session di aplikasi ini.
 
 ```bash
 mkdir -p ~/prsocial && cd ~/prsocial
-# upload bot.py ke folder ini, lalu:
+# upload bot.py + .env.example ke folder ini, lalu buat file .env SEKALI:
+cp .env.example .env
+nano .env   # ganti ADMIN_PASSWORD jadi password admin pilihanmu
 pip install instagrapi --break-system-packages
-ADMIN_USERNAME=admin ADMIN_PASSWORD='password-admin-kamu' PORT=8080 nohup python3 bot.py > bot.log 2>&1 &
+nohup python3 bot.py > bot.log 2>&1 &
 ```
+
+File `.env` isinya (format `KEY=VALUE` per baris):
+
+```
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=ganti-password-admin
+PORT=8080
+```
+
+Sesudah `.env` dibuat, redeploy/restart cukup:
+`nohup python3 bot.py > bot.log 2>&1 &` — tidak usah input env lagi.
+Env dari shell tetap bisa dipakai dan menang atas `.env` kalau diisi.
 
 Cek jalan: `curl http://127.0.0.1:8080/` harus balas halaman PRSOCIAL.
 Domain `https://vps-resta.tokenkoding.xyz` diarahkan ke port 8080 VPS ini.
 
 Catatan:
-- `ADMIN_PASSWORD` wajib diisi, jangan pakai password yang sama dengan aplikasi admin lama.
+- `ADMIN_PASSWORD` di `.env` wajib diganti, jangan pakai password yang sama
+  dengan aplikasi admin lama. File `.env` jangan di-upload ke GitHub
+  (sudah masuk `.gitignore`).
 - Data tersimpan otomatis: `prsocial.db` (akun, voucher, masa aktif) dan
   folder `data/<username>/` (token pr, sessionid IG tiap pengguna).
   Jangan hapus dua itu kalau tidak mau data pengguna hilang.

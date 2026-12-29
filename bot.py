@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """PRSOCIAL — aplikasi user pr.social, 1 session per pengguna, voucher masa aktif.
-Env wajib: ADMIN_PASSWORD. Opsional: ADMIN_USERNAME (default admin), PORT (default 8080).
-Jalan: pip install instagrapi --break-system-packages && ADMIN_PASSWORD=... python3 bot.py
+Konfigurasi dari file .env di folder yang sama (ADMIN_USERNAME, ADMIN_PASSWORD,
+PORT) atau env shell; env shell menang atas .env.
+Jalan: pip install instagrapi --break-system-packages, buat .env sekali, lalu
+nohup python3 bot.py > bot.log 2>&1 &
 Data: prsocial.db (SQLite) + folder data/<username>/ per pengguna.
 """
 import base64, hashlib, hmac, json, math, os, re, secrets, sqlite3, threading, time
@@ -12,6 +14,28 @@ from urllib.parse import urlparse, parse_qs
 
 WIB = timezone(timedelta(hours=7))
 BASE = "https://pr.social"
+
+def _baca_dotenv():
+    """Baca .env di folder bot.py (KEY=VALUE per baris, # komentar, kutip boleh).
+    Env asli dari shell tetap menang: yang sudah ada di os.environ tidak ditimpa."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    try:
+        with open(path, encoding="utf-8") as f:
+            baris_list = f.read().splitlines()
+    except OSError:
+        return
+    for baris in baris_list:
+        baris = baris.strip()
+        if not baris or baris.startswith("#") or "=" not in baris:
+            continue
+        kunci, _, nilai = baris.partition("=")
+        kunci, nilai = kunci.strip(), nilai.strip()
+        if len(nilai) >= 2 and nilai[0] == nilai[-1] and nilai[0] in "'\"":
+            nilai = nilai[1:-1]
+        if kunci and kunci not in os.environ:
+            os.environ[kunci] = nilai
+
+_baca_dotenv()
 ADMIN_USER = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASS = os.environ["ADMIN_PASSWORD"]
 PORT = int(os.environ.get("PORT", "8080"))
