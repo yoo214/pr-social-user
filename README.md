@@ -1,0 +1,42 @@
+# PRSOCIAL — Aplikasi User
+
+Aplikasi khusus pengguna: daftar sendiri, 1 slot session misi pr.social,
+jalan pakai voucher masa aktif (jam). Admin hanya generate voucher dan
+lihat daftar pengguna, tidak punya session di aplikasi ini.
+
+## Deploy di SSH (VPS user, port 8080)
+
+```bash
+mkdir -p ~/prsocial && cd ~/prsocial
+# upload bot.py ke folder ini, lalu:
+pip install instagrapi --break-system-packages
+ADMIN_USERNAME=admin ADMIN_PASSWORD='password-admin-kamu' PORT=8080 nohup python3 bot.py > bot.log 2>&1 &
+```
+
+Cek jalan: `curl http://127.0.0.1:8080/` harus balas halaman PRSOCIAL.
+Domain `https://vps-resta.tokenkoding.xyz` diarahkan ke port 8080 VPS ini.
+
+Catatan:
+- `ADMIN_PASSWORD` wajib diisi, jangan pakai password yang sama dengan aplikasi admin lama.
+- Data tersimpan otomatis: `prsocial.db` (akun, voucher, masa aktif) dan
+  folder `data/<username>/` (token pr, sessionid IG tiap pengguna).
+  Jangan hapus dua itu kalau tidak mau data pengguna hilang.
+- Update backend: ganti `bot.py`, lalu restart prosesnya. Database dan
+  folder `data/` tetap, tidak ikut terhapus.
+- Mesin Instagram memakai **instagrapi**.
+
+## APK
+
+`apk/PRSOCIAL.apk` — WebView ke https://vps-resta.tokenkoding.xyz/,
+izin INTERNET + POST_NOTIFICATIONS, ada Pulihkan IG dan notif session berhenti.
+Source APK ada di folder `app-src/`.
+
+## Voucher
+
+- Admin login di aplikasi (username admin), isi nominal jam + jumlah kode,
+  pencet Generate Voucher, salin kodenya buat dikasih ke pengguna.
+- Pengguna redeem kode di dashboard-nya. Masa aktif berjalan terus sejak
+  redeem (bukan kepotong saat session jalan), sisa waktu tampil hitung mundur.
+  Redeem lagi menambah dari sisa masa aktif yang ada.
+- Masa aktif habis: session tidak bisa Jalan, dan session yang lagi jalan
+  berhenti otomatis.
